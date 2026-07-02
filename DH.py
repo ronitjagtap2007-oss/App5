@@ -49,7 +49,7 @@ demand_multipliers = {
 # Calculate recommended price based on yield management rules
 multiplier = demand_multipliers[market_demand]
 
-# Occupancy rules: if occupancy is too low, drop price slightly; if high, raise it aggressively
+# Occupancy rules
 if current_occupancy < 40:
     occ_modifier = 0.85
 elif current_occupancy > 85:
@@ -58,19 +58,16 @@ else:
     occ_modifier = 1.0
 
 recommended_price = base_rate * multiplier * occ_modifier
-
-# Keep it within realistic bounds relative to competitor
 recommended_price = max(base_rate * 0.6, min(recommended_price, comp_avg_price * 1.5))
 
-# Calculate financial projections (assuming a 100-room boutique hotel)
+# Calculate financial projections
 total_rooms = 100
 current_rev = (total_rooms * (current_occupancy / 100)) * base_rate
 
-# Simulated new occupancy if the optimized price is adopted
 if recommended_price > base_rate:
-    optimized_occupancy = max(current_occupancy - 5, 30) # High price drops demand slightly
+    optimized_occupancy = max(current_occupancy - 5, 30)
 else:
-    optimized_occupancy = min(current_occupancy + 15, 100) # Lower price boosts occupancy
+    optimized_occupancy = min(current_occupancy + 15, 100)
 
 optimized_rev = (total_rooms * (optimized_occupancy / 100)) * recommended_price
 rev_lift = optimized_rev - current_rev
@@ -91,14 +88,13 @@ with col1:
     st.write("### Projected Financial Lift")
     st.metric(
         label="Estimated Est. Daily Revenue Lift", 
-        value=f"${rev_lift:+,2f}",
+        value=f"${rev_lift:+.2f}",
         delta=f"{((optimized_rev - current_rev)/max(1, current_rev))*100:+.1f}% Total Yield change"
     )
 
 with col2:
     st.subheader("Market Price Mapping")
     
-    # Generate mock timeline for price trajectory over the next 7 days
     days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     np.random.seed(10)
     
@@ -120,7 +116,6 @@ with col2:
 
 st.markdown("---")
 
-# Elasticity Matrix Simulator Section
 st.subheader("📊 Price Elasticity & Revenue Matrix")
 st.write("See how shifting your price impacts occupancy and total revenue projections:")
 
@@ -128,7 +123,6 @@ prices_range = [recommended_price * factor for factor in [0.7, 0.85, 1.0, 1.15, 
 sim_data = []
 
 for p in prices_range:
-    # Inverse relationship between price and occupancy
     sim_occ = max(10, min(100, int(current_occupancy * (base_rate / p))))
     sim_rev = (total_rooms * (sim_occ / 100)) * p
     sim_data.append({
